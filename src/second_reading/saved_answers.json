@@ -1,0 +1,168 @@
+[
+ {
+  "question": "How many active customers do we have?",
+  "interpretation": {
+   "query": "SELECT COUNT(*) AS customers FROM active_customer",
+   "terms": [
+    {
+     "name": "active_customer",
+     "readings": [
+      {
+       "label": "Has not cancelled",
+       "meaning": "Everyone who signed up and has not cancelled, including people who paused.",
+       "sql": "SELECT id AS customer_id, region FROM customers WHERE cancelled_on IS NULL"
+      },
+      {
+       "label": "Paid in the last 30 days",
+       "meaning": "Everyone we charged in the last 30 days.",
+       "sql": "SELECT DISTINCT c.id AS customer_id, c.region FROM customers c JOIN payments p ON p.customer_id = c.id WHERE p.kind = 'charge' AND p.paid_on > date('2026-06-30', '-30 days')"
+      },
+      {
+       "label": "Rode in the last 30 days",
+       "meaning": "Everyone who took at least one ride in the last 30 days.",
+       "sql": "SELECT DISTINCT c.id AS customer_id, c.region FROM customers c JOIN rides r ON r.customer_id = c.id WHERE r.rode_on > date('2026-06-30', '-30 days')"
+      }
+     ]
+    }
+   ],
+   "cannot_answer": ""
+  }
+ },
+ {
+  "question": "Which region has the most active customers?",
+  "interpretation": {
+   "query": "SELECT region FROM active_customer GROUP BY region ORDER BY COUNT(*) DESC LIMIT 1",
+   "terms": [
+    {
+     "name": "active_customer",
+     "readings": [
+      {
+       "label": "Has not cancelled",
+       "meaning": "Everyone who signed up and has not cancelled, including people who paused.",
+       "sql": "SELECT id AS customer_id, region FROM customers WHERE cancelled_on IS NULL"
+      },
+      {
+       "label": "Paid in the last 30 days",
+       "meaning": "Everyone we charged in the last 30 days.",
+       "sql": "SELECT DISTINCT c.id AS customer_id, c.region FROM customers c JOIN payments p ON p.customer_id = c.id WHERE p.kind = 'charge' AND p.paid_on > date('2026-06-30', '-30 days')"
+      },
+      {
+       "label": "Rode in the last 30 days",
+       "meaning": "Everyone who took at least one ride in the last 30 days.",
+       "sql": "SELECT DISTINCT c.id AS customer_id, c.region FROM customers c JOIN rides r ON r.customer_id = c.id WHERE r.rode_on > date('2026-06-30', '-30 days')"
+      }
+     ]
+    }
+   ],
+   "cannot_answer": ""
+  }
+ },
+ {
+  "question": "What was our revenue in March 2026?",
+  "interpretation": {
+   "query": "SELECT ROUND(SUM(amount), 2) AS revenue FROM revenue WHERE paid_on LIKE '2026-03-%'",
+   "terms": [
+    {
+     "name": "revenue",
+     "readings": [
+      {
+       "label": "Before refunds",
+       "meaning": "Everything we charged, with no refunds taken off.",
+       "sql": "SELECT customer_id, paid_on, amount FROM payments WHERE kind = 'charge'"
+      },
+      {
+       "label": "After refunds",
+       "meaning": "What we charged, minus what we gave back.",
+       "sql": "SELECT customer_id, paid_on, CASE kind WHEN 'refund' THEN -amount ELSE amount END AS amount FROM payments"
+      }
+     ]
+    }
+   ],
+   "cannot_answer": ""
+  }
+ },
+ {
+  "question": "What was our revenue in June 2026?",
+  "interpretation": {
+   "query": "SELECT ROUND(SUM(amount), 2) AS revenue FROM revenue WHERE paid_on LIKE '2026-06-%'",
+   "terms": [
+    {
+     "name": "revenue",
+     "readings": [
+      {
+       "label": "Before refunds",
+       "meaning": "Everything we charged, with no refunds taken off.",
+       "sql": "SELECT customer_id, paid_on, amount FROM payments WHERE kind = 'charge'"
+      },
+      {
+       "label": "After refunds",
+       "meaning": "What we charged, minus what we gave back.",
+       "sql": "SELECT customer_id, paid_on, CASE kind WHEN 'refund' THEN -amount ELSE amount END AS amount FROM payments"
+      }
+     ]
+    }
+   ],
+   "cannot_answer": ""
+  }
+ },
+ {
+  "question": "What was June 2026 revenue per active customer?",
+  "interpretation": {
+   "query": "SELECT ROUND((SELECT SUM(amount) FROM revenue WHERE paid_on LIKE '2026-06-%') / (SELECT COUNT(*) FROM active_customer), 2) AS revenue_per_customer",
+   "terms": [
+    {
+     "name": "revenue",
+     "readings": [
+      {
+       "label": "Before refunds",
+       "meaning": "Everything we charged, with no refunds taken off.",
+       "sql": "SELECT customer_id, paid_on, amount FROM payments WHERE kind = 'charge'"
+      },
+      {
+       "label": "After refunds",
+       "meaning": "What we charged, minus what we gave back.",
+       "sql": "SELECT customer_id, paid_on, CASE kind WHEN 'refund' THEN -amount ELSE amount END AS amount FROM payments"
+      }
+     ]
+    },
+    {
+     "name": "active_customer",
+     "readings": [
+      {
+       "label": "Has not cancelled",
+       "meaning": "Everyone who signed up and has not cancelled, including people who paused.",
+       "sql": "SELECT id AS customer_id, region FROM customers WHERE cancelled_on IS NULL"
+      },
+      {
+       "label": "Paid in the last 30 days",
+       "meaning": "Everyone we charged in the last 30 days.",
+       "sql": "SELECT DISTINCT c.id AS customer_id, c.region FROM customers c JOIN payments p ON p.customer_id = c.id WHERE p.kind = 'charge' AND p.paid_on > date('2026-06-30', '-30 days')"
+      },
+      {
+       "label": "Rode in the last 30 days",
+       "meaning": "Everyone who took at least one ride in the last 30 days.",
+       "sql": "SELECT DISTINCT c.id AS customer_id, c.region FROM customers c JOIN rides r ON r.customer_id = c.id WHERE r.rode_on > date('2026-06-30', '-30 days')"
+      }
+     ]
+    }
+   ],
+   "cannot_answer": ""
+  }
+ },
+ {
+  "question": "How many people signed up in 2026?",
+  "interpretation": {
+   "query": "SELECT COUNT(*) AS signups FROM customers WHERE signed_up_on >= '2026-01-01'",
+   "terms": [],
+   "cannot_answer": ""
+  }
+ },
+ {
+  "question": "Which region is the most profitable?",
+  "interpretation": {
+   "query": "",
+   "terms": [],
+   "cannot_answer": "The data has payments but no costs, so it can show revenue by region but not profit."
+  }
+ }
+]
