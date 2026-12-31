@@ -1,0 +1,28 @@
+[project]
+name = "second-reading"
+version = "0.1.0"
+description = "Answers data questions, and asks what you meant only when it changes the number."
+requires-python = ">=3.12"
+dependencies = ["anthropic>=1.0", "fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.8"]
+
+[project.scripts]
+second-reading = "second_reading.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/second_reading"]
+
+[tool.ruff]
+line-length = 132
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
